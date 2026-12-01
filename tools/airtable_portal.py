@@ -117,6 +117,13 @@ def mes_anterior():
     return (hoy - datetime.timedelta(days=1)).strftime('%Y-%m')
 
 
+def publicable(m):
+    """Un mes M se publica desde el día 5 del mes siguiente (decisión de Felipe, 1 dic 2026)."""
+    y, mm = map(int, m.split('-'))
+    y, mm = (y + 1, 1) if mm == 12 else (y, mm + 1)
+    return datetime.datetime.now(TZ).date() >= datetime.date(y, mm, 5)
+
+
 def val(r, fid):
     v = r.get('fields', {}).get(fid)
     if isinstance(v, dict):
@@ -146,8 +153,9 @@ def cmd_candado(a):
         return False
 
     validos = ('OK', 'Con pendientes')
-    if not hay('Pendiente', 'Cierre A', accion='Check cierre A', estado='Hecho'):
-        print(f'Portal de {m}: esperando el check de Felipe al Cierre A', file=sys.stderr)
+    # El check de Felipe al Cierre A ya no existe (aprobación por excepción): no se exige.
+    if not publicable(m) and not a.forzar:
+        print(f'Portal de {m}: se publica desde el día 5 del mes siguiente', file=sys.stderr)
         sys.exit(3)
     if not hay('Corrida', 'Cierre B', ok=validos):
         print(f'Portal de {m}: esperando el Cierre B', file=sys.stderr)
@@ -164,7 +172,7 @@ def cmd_ultimo_cerrado(a):
     ms = sorted({val(r, T['mes']) for r in filas
                  if val(r, T['tipo']) == 'Corrida' and val(r, T['proceso']) == 'Cierre B'
                  and val(r, T['estado']) in ('OK', 'Con pendientes')
-                 and val(r, T['mes'])})
+                 and val(r, T['mes']) and publicable(val(r, T['mes']))})
     if not ms:
         print('Sin mes con Cierre B', file=sys.stderr)
         sys.exit(3)

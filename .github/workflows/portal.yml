@@ -1,15 +1,16 @@
 name: Portal de propietarios
 
-# Va atado al Cierre B: del 4 al 15 de cada mes revisa cada hora si en TRAZABILIDAD ya están
-# el check de Felipe al Cierre A y la Corrida Cierre B del mes anterior. Si están y el portal de
-# ese mes no está publicado, lo genera y lo publica; si no, termina en segundos sin hacer nada.
+# Va atado al Cierre B: del 5 al 15 de cada mes revisa cada hora si en TRAZABILIDAD ya está
+# la Corrida Cierre B del mes anterior. Si está y el portal de ese mes no está publicado, lo genera
+# y lo publica; si no, termina en segundos sin hacer nada. Un mes nunca se publica antes del día 5
+# del mes siguiente (el Cierre B corre hacia el día 3; decisión de Felipe, 1 dic 2026).
 # También se puede correr a mano desde Actions.
 # Además, la automatización "Portal · liquidación actualizada" de Airtable (OPERACIÓN 360) dispara
 # repository_dispatch cada vez que cambia una F_CORTAS: el flujo espera 3 minutos para agrupar los
 # cambios en lote, republica el último mes con Cierre B y solo deja Corrida si el portal cambió.
 on:
   schedule:
-    - cron: '17 * 4-15 * *'
+    - cron: '17 * 5-15 * *'
     # Cada hora: si cambió una liquidación, reserva, adicional o propietario, republica el último mes cerrado
     - cron: '47 * * * *'
   repository_dispatch:
