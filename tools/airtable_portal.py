@@ -30,7 +30,7 @@ RS = ['fldx9Lhb6x8ub9OF2', 'fldljxOpEpmoJdulL', 'fldTSJWyU4vVXne5p', 'fldy5DWjTT
       'fldvrD9FyUWlZfoqV', 'fldbw1Oxy4hgt9NxB', 'flduUM7AHFwPKVN4a']
 RS_MES = 'flduUM7AHFwPKVN4a'
 AD = ['fld5Pd5nYEBmz3SMR', 'fldMJNwdtkLVsW0wI', 'fldKjCC3egUOx55CJ', 'fldCKJitAaHgQudNT', 'fldsRagecvJCXF4Lg',
-      'fldr5OqYeRBMxp7gq']
+      'fldr5OqYeRBMxp7gq', 'fldnS9YXbVlSNDbrx']
 AD_MES = 'fld5Pd5nYEBmz3SMR'
 PR = ['fldIo79HDQDR9NZ3t', 'fldk43IQ8ZvVPYCEm', 'fldymnj9nW8YgVC0V', 'fldcFCRxUIamIfQ22', 'fldgqY5qwMuIo0Ksg']
 

@@ -33,7 +33,8 @@ FC = dict(und='fldNrIFdC1GOVKe98', m='fld2WlOrsZxMq8jLS', al='fldZN04Va7ZE84YrZ'
 RS = dict(und='fldx9Lhb6x8ub9OF2', i='fldljxOpEpmoJdulL', s='fldTSJWyU4vVXne5p', n='fldy5DWjTTP6ymbKI',
           a='fldxz2ERUEAdAb3Na', af='fldvrD9FyUWlZfoqV', p='fldbw1Oxy4hgt9NxB', m='flduUM7AHFwPKVN4a')
 AD = dict(m='fld5Pd5nYEBmz3SMR', und='fldMJNwdtkLVsW0wI', c='fldKjCC3egUOx55CJ', f='fldCKJitAaHgQudNT',
-          v='fldsRagecvJCXF4Lg', d='fldr5OqYeRBMxp7gq')
+          v='fldsRagecvJCXF4Lg', d='fldr5OqYeRBMxp7gq', e='fldnS9YXbVlSNDbrx')
+ABONAR_DESDE = '2026-12'  # desde este mes, Estado Abonar es a favor del propietario y resta
 PR = dict(nombre='fldIo79HDQDR9NZ3t', email='fldk43IQ8ZvVPYCEm', pw='fldymnj9nW8YgVC0V',
           props='fldcFCRxUIamIfQ22', estado='fldgqY5qwMuIo0Ksg')
 
@@ -68,6 +69,13 @@ def txt(v):
     if isinstance(v, dict):
         return v.get('name') or v.get('value') or v.get('text')
     return str(v).strip()
+
+
+def valor_adicional(r):
+    """Valor con signo: Abonar resta desde ABONAR_DESDE; los meses anteriores quedan como se liquidaron."""
+    v = num(cell(r, AD['v'])) or 0
+    m = txt(cell(r, AD['m'])) or ''
+    return -v if txt(cell(r, AD['e'])) == 'Abonar' and m[:7] >= ABONAR_DESDE else v
 
 
 def names(v):
@@ -158,7 +166,7 @@ def main():
         c = txt(cell(r, AD['c'])) or ''
         d = txt(cell(r, AD['d']))
         adi[und].append(dict(m=m, f=txt(cell(r, AD['f'])) or '', c=(c + ' — ' + d) if d and d != c else c,
-                             v=r0(num(cell(r, AD['v'])))))
+                             v=r0(valor_adicional(r))))
 
     # ---------- Cuadres: el detalle debe sumar lo de F_CORTAS ----------
     for und, lst in ops.items():
@@ -176,7 +184,7 @@ def main():
             if am and abs(sv - o['ad']) > TOL:
                 rep['avisos'].append(f'{und} {m}: Σ ADICIONALES {sv:,.0f} ≠ Adicional F_CORTAS {o["ad"]:,.0f}. Tabla de adicionales oculta en el portal')
                 adi[und] = [x for x in adi[und] if x['m'] != m]
-            elif not am and o['ad'] > 0:
+            elif not am and o['ad']:
                 rep['avisos'].append(f'{und} {m}: F_CORTAS cobra adicionales {o["ad"]:,.0f} pero no hay detalle en ADICIONALES')
         lst.sort(key=lambda x: x['m'])
     for d in (res, adi):
